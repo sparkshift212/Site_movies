@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}TV Series - CineVerse{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-textPrimary">TV Series</h1>
+        <!-- Filter Form -->
+        <form method="get" class="flex items-center" hx-get="{% url 'series_list' %}" hx-target="#series-grid" hx-select="#series-grid" hx-swap="outerHTML">
+            <select name="genre" class="bg-card text-textPrimary border border-gray-700 rounded-md py-2 px-4 focus:outline-none focus:border-accent transition" onchange="this.form.submit()">
+                <option value="">All Genres</option>
+                {% for genre in genres %}
+                    <option value="{{ genre.slug }}" {% if current_genre == genre.slug %}selected{% endif %}>{{ genre.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div id="series-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+        {% for s in series %}
+        <div class="group relative rounded-lg overflow-hidden cursor-pointer transition transform hover:scale-105 hover:z-10 bg-card">
+            <a href="{% url 'series_detail' s.slug %}">
+                <img src="{{ s.poster }}" alt="{{ s.title }}" class="w-full h-auto aspect-[2/3] object-cover bg-secondary">
+                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-80 transition flex items-center justify-center opacity-0 group-hover:opacity-100">
+                    <div class="text-center p-4">
+                        <h3 class="text-white font-bold text-sm mb-2">{{ s.title }}</h3>
+                        <p class="text-accent text-xs font-semibold">{{ s.imdb_rating }} / 10</p>
+                        <p class="text-textSecondary text-xs mt-2">{{ s.release_date|date:"Y" }}</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <p class="text-textSecondary col-span-full text-center py-10">No TV series found.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

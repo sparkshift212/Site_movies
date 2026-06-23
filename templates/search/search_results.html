@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results for "{{ query }}" - CineVerse{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-bold text-textPrimary mb-8">Search Results for "{{ query }}"</h1>
+
+    {% if movies %}
+    <h2 class="text-2xl font-bold text-textPrimary mb-6">Movies</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 mb-12">
+        {% for movie in movies %}
+        <div class="group relative rounded-lg overflow-hidden cursor-pointer transition transform hover:scale-105 hover:z-10 bg-card">
+            <a href="{% url 'movie_detail' movie.slug %}">
+                <img src="{{ movie.poster }}" alt="{{ movie.title }}" class="w-full h-auto aspect-[2/3] object-cover bg-secondary">
+                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-80 transition flex items-center justify-center opacity-0 group-hover:opacity-100">
+                    <div class="text-center p-4">
+                        <h3 class="text-white font-bold text-sm mb-2">{{ movie.title }}</h3>
+                        <p class="text-textSecondary text-xs mt-2">{{ movie.release_date|date:"Y" }}</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if series %}
+    <h2 class="text-2xl font-bold text-textPrimary mb-6">TV Series</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 mb-12">
+        {% for s in series %}
+        <div class="group relative rounded-lg overflow-hidden cursor-pointer transition transform hover:scale-105 hover:z-10 bg-card">
+            <a href="{% url 'series_detail' s.slug %}">
+                <img src="{{ s.poster }}" alt="{{ s.title }}" class="w-full h-auto aspect-[2/3] object-cover bg-secondary">
+                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-80 transition flex items-center justify-center opacity-0 group-hover:opacity-100">
+                    <div class="text-center p-4">
+                        <h3 class="text-white font-bold text-sm mb-2">{{ s.title }}</h3>
+                        <p class="text-textSecondary text-xs mt-2">{{ s.release_date|date:"Y" }}</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not movies and not series %}
+    <p class="text-textSecondary py-10">No results found for your query.</p>
+    {% endif %}
+</div>
+{% endblock %}

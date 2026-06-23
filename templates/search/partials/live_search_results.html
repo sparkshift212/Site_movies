@@ -1,0 +1,45 @@
+{% if query|length > 2 %}
+<div class="absolute top-full mt-2 right-0 w-80 bg-card border border-gray-700 rounded-md shadow-2xl z-50 overflow-hidden">
+    {% if movies or series %}
+        <ul class="max-h-96 overflow-y-auto">
+        {% for movie in movies %}
+            <li>
+                <a href="{% url 'movie_detail' movie.slug %}" class="flex items-center p-3 hover:bg-gray-800 transition">
+                    {% if movie.poster %}
+                    <img src="{{ movie.poster }}" class="w-10 h-14 object-cover rounded mr-3" alt="{{ movie.title }}">
+                    {% else %}
+                    <div class="w-10 h-14 bg-gray-900 rounded mr-3"></div>
+                    {% endif %}
+                    <div>
+                        <p class="text-sm text-textPrimary font-bold">{{ movie.title }}</p>
+                        <p class="text-xs text-textSecondary">Movie • {{ movie.release_date|date:"Y" }}</p>
+                    </div>
+                </a>
+            </li>
+        {% endfor %}
+        {% for s in series %}
+            <li>
+                <a href="{% url 'series_detail' s.slug %}" class="flex items-center p-3 hover:bg-gray-800 transition">
+                    {% if s.poster %}
+                    <img src="{{ s.poster }}" class="w-10 h-14 object-cover rounded mr-3" alt="{{ s.title }}">
+                    {% else %}
+                    <div class="w-10 h-14 bg-gray-900 rounded mr-3"></div>
+                    {% endif %}
+                    <div>
+                        <p class="text-sm text-textPrimary font-bold">{{ s.title }}</p>
+                        <p class="text-xs text-textSecondary">Series • {{ s.release_date|date:"Y" }}</p>
+                    </div>
+                </a>
+            </li>
+        {% endfor %}
+        </ul>
+        <div class="p-2 border-t border-gray-700 text-center">
+            <a href="{% url 'search_results' %}?q={{ query }}" class="text-sm text-accent hover:underline block p-2">View all results</a>
+        </div>
+    {% else %}
+        <div class="p-4 text-center">
+            <p class="text-sm text-textSecondary">No results found.</p>
+        </div>
+    {% endif %}
+</div>
+{% endif %}

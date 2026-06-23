@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}TV Series - CineVerse{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 md:px-8 py-24">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8">
+        <div>
+            <h1 class="text-4xl font-black text-white mb-2">TV Series Catalog</h1>
+            <p class="text-textSecondary">Binge-watch the most popular TV shows.</p>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <form id="filter-form" class="bg-card p-6 rounded-xl border border-white/5 mb-8 flex flex-col md:flex-row flex-wrap gap-4 items-end" hx-get="{% url 'series_list' %}" hx-target="#series-grid" hx-trigger="change">
+        
+        <div class="flex-1 min-w-[150px]">
+            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Genre</label>
+            <select name="genre" class="w-full bg-background border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-accent">
+                <option value="">All Genres</option>
+                {% for genre in genres %}
+                <option value="{{ genre.slug }}" {% if current_genre == genre.slug %}selected{% endif %}>{{ genre.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="flex-1 min-w-[150px]">
+            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Year</label>
+            <select name="year" class="w-full bg-background border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-accent">
+                <option value="">All Years</option>
+                {% for y in years %}
+                <option value="{{ y }}" {% if current_year == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="flex-1 min-w-[150px]">
+            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Country</label>
+            <select name="country" class="w-full bg-background border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-accent">
+                <option value="">All Countries</option>
+                {% for country in countries %}
+                <option value="{{ country.slug }}" {% if current_country == country.slug %}selected{% endif %}>{{ country.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="flex-1 min-w-[150px]">
+            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Rating</label>
+            <select name="rating" class="w-full bg-background border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-accent">
+                <option value="">All Ratings</option>
+                <option value="9">9.0+</option>
+                <option value="8">8.0+</option>
+                <option value="7">7.0+</option>
+                <option value="6">6.0+</option>
+                <option value="5">5.0+</option>
+            </select>
+        </div>
+        
+        <div class="flex-1 min-w-[150px]">
+            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Sort By</label>
+            <select name="sort" class="w-full bg-background border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-accent">
+                <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="most_viewed" {% if current_sort == 'most_viewed' %}selected{% endif %}>Most Viewed</option>
+                <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Top Rated</option>
+            </select>
+        </div>
+
+        <div>
+            <!-- Reset button -->
+            <a href="{% url 'series_list' %}" class="bg-white/10 hover:bg-white/20 text-white font-bold py-2.5 px-4 rounded-lg transition inline-flex items-center h-[46px]">
+                <i data-lucide="rotate-ccw" class="w-4 h-4 mr-2"></i> Reset
+            </a>
+        </div>
+    </form>
+
+    <div id="series-grid" class="relative min-h-[400px]">
+        <!-- HTMX Loading indicator -->
+        <div class="htmx-indicator absolute inset-0 bg-background/50 backdrop-blur z-10 hidden flex-col items-center justify-center rounded-xl pointer-events-none">
+            <div class="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin"></div>
+        </div>
+        
+        {% include 'series/partials/series_grid.html' %}
+    </div>
+
+</div>
+
+<style>
+    .htmx-request .htmx-indicator {
+        display: flex;
+    }
+</style>
+{% endblock %}

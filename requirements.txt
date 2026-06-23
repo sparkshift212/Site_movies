@@ -1,0 +1,10 @@
+Django>=4.2,<5.0
+djangorestframework
+djangorestframework-simplejwt
+mysqlclient
+redis
+celery
+django-filter
+django-cors-headers
+Pillow
+gunicorn

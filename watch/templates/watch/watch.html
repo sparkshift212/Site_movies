@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+
+{% block title %}Watching {{ title }} - CineVerse{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 md:px-8 py-24" x-data="watchPlayer()">
+    
+    <!-- Player Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+        <div>
+            <h1 class="text-3xl font-black text-white flex items-center">
+                <a href="javascript:history.back()" class="mr-4 text-gray-400 hover:text-white transition">
+                    <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                </a>
+                {{ title }}
+            </h1>
+        </div>
+        
+        <!-- Add to Favorites Button -->
+        <button class="mt-4 md:mt-0 flex items-center px-4 py-2 bg-card border border-white/10 hover:border-accent hover:text-accent text-white rounded-lg transition group">
+            <i data-lucide="heart" class="w-5 h-5 mr-2 group-hover:fill-current"></i>
+            Add to Favorites
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- Main Player Area -->
+        <div class="lg:col-span-3">
+            <!-- Video Player -->
+            <div class="w-full bg-black rounded-2xl overflow-hidden aspect-video shadow-2xl relative border border-white/5">
+                <template x-if="currentVideo">
+                    <iframe :src="currentVideo.url" class="absolute inset-0 w-full h-full border-0" allowfullscreen allow="autoplay; fullscreen"></iframe>
+                </template>
+                <template x-if="!currentVideo">
+                    <div class="absolute inset-0 flex items-center justify-center text-gray-500">
+                        <p>No video sources available.</p>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Servers & Actions -->
+            <div class="mt-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-4 bg-card rounded-xl border border-white/5">
+                <div class="flex items-center space-x-3">
+                    <span class="text-sm text-gray-400 font-bold uppercase tracking-wider">Servers:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <template x-for="video in videos" :key="video.id">
+                            <button @click="currentVideo = video" 
+                                    :class="currentVideo && currentVideo.id === video.id ? 'bg-accent text-black font-bold' : 'bg-background hover:bg-white/10 text-gray-300'"
+                                    class="px-4 py-2 rounded-lg text-sm transition">
+                                <span x-text="video.server_name"></span>
+                                <span class="ml-1 text-xs opacity-70" x-text="'[' + video.quality + ']'"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <button class="flex items-center px-3 py-2 bg-background hover:bg-white/10 rounded-lg text-sm text-white transition">
+                        <i data-lucide="flag" class="w-4 h-4 mr-2"></i> Report Issue
+                    </button>
+                </div>
+            </div>
+
+            <!-- Description -->
+            {% if description %}
+            <div class="mt-8 p-6 bg-card rounded-xl border border-white/5">
+                <h3 class="text-xl font-bold text-white mb-4">Overview</h3>
+                <p class="text-gray-300 leading-relaxed">{{ description }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Comments Section -->
+            <div class="mt-8 p-6 bg-card rounded-xl border border-white/5">
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center">
+                    <i data-lucide="message-square" class="w-5 h-5 mr-2"></i> Comments ({{ comments.count }})
+                </h3>
+                
+                {% if user.is_authenticated %}
+                <form class="mb-8">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full bg-accent text-black font-bold flex items-center justify-center shrink-0">
+                            {{ user.username|make_list|first|upper }}
+                        </div>
+                        <div class="flex-1">
+                            <textarea rows="3" class="w-full bg-background border border-white/10 rounded-xl p-4 text-white placeholder-gray-500 focus:outline-none focus:border-accent resize-none" placeholder="Add a public comment..."></textarea>
+                            <div class="flex justify-end mt-2">
+                                <button type="submit" class="bg-accent hover:bg-accentHover text-black font-bold py-2 px-6 rounded-lg transition">Post Comment</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                {% else %}
+                <div class="mb-8 p-4 bg-background border border-white/10 rounded-xl text-center">
+                    <p class="text-gray-400">Please <a href="#" class="text-accent hover:underline">login</a> to post a comment.</p>
+                </div>
+                {% endif %}
+
+                <div class="space-y-6">
+                    {% for comment in comments %}
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 rounded-full bg-white/10 text-white font-bold flex items-center justify-center shrink-0">
+                            {{ comment.user.username|make_list|first|upper }}
+                        </div>
+                        <div>
+                            <div class="flex items-baseline space-x-2 mb-1">
+                                <h4 class="font-bold text-white">{{ comment.user.username }}</h4>
+                                <span class="text-xs text-gray-500">{{ comment.created_at|timesince }} ago</span>
+                            </div>
+                            <p class="text-gray-300">{{ comment.text }}</p>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <button class="flex items-center text-xs text-gray-500 hover:text-white transition">
+                                    <i data-lucide="thumbs-up" class="w-3 h-3 mr-1"></i> {{ comment.likes }}
+                                </button>
+                                <button class="flex items-center text-xs text-gray-500 hover:text-white transition">
+                                    Reply
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8 text-gray-500">
+                        <p>No comments yet. Be the first to comment!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar (Episodes / Related) -->
+        <div class="space-y-6">
+            {% if item_type == 'series' %}
+            <div class="bg-card rounded-xl border border-white/5 p-4">
+                <h3 class="text-lg font-bold text-white mb-4 flex items-center">
+                    <i data-lucide="list-video" class="w-5 h-5 mr-2"></i> Episodes
+                </h3>
+                <div class="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+                    {% for ep in series.seasons.first.episodes.all %}
+                    <a href="{% url 'watch_series' series.slug series.seasons.first.season_number ep.episode_number %}" class="flex items-center p-2 rounded-lg transition {% if ep.id == item.id %}bg-accent/20 border border-accent/50{% else %}hover:bg-white/5{% endif %}">
+                        <div class="relative w-24 h-16 rounded overflow-hidden shrink-0 bg-gray-900 mr-3">
+                            {% if ep.still_path %}
+                            <img src="{{ ep.still_path.url }}" class="w-full h-full object-cover">
+                            {% endif %}
+                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                {% if ep.id == item.id %}
+                                <i data-lucide="play" class="w-6 h-6 text-accent fill-current"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="overflow-hidden">
+                            <h4 class="text-white text-sm font-bold truncate">E{{ ep.episode_number }}. {{ ep.title }}</h4>
+                            <span class="text-xs text-gray-500">{{ ep.duration|default:"--" }}m</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if item_type == 'anime' %}
+            <div class="bg-card rounded-xl border border-white/5 p-4">
+                <h3 class="text-lg font-bold text-white mb-4 flex items-center">
+                    <i data-lucide="list-video" class="w-5 h-5 mr-2"></i> Episodes
+                </h3>
+                <div class="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+                    {% for ep in anime.seasons.first.episodes.all %}
+                    <a href="{% url 'watch_anime' anime.slug anime.seasons.first.season_number ep.episode_number %}" class="flex items-center p-2 rounded-lg transition {% if ep.id == item.id %}bg-accent/20 border border-accent/50{% else %}hover:bg-white/5{% endif %}">
+                        <div class="relative w-24 h-16 rounded overflow-hidden shrink-0 bg-gray-900 mr-3">
+                            {% if ep.still_path %}
+                            <img src="{{ ep.still_path.url }}" class="w-full h-full object-cover">
+                            {% endif %}
+                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                {% if ep.id == item.id %}
+                                <i data-lucide="play" class="w-6 h-6 text-accent fill-current"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="overflow-hidden">
+                            <h4 class="text-white text-sm font-bold truncate">E{{ ep.episode_number }}. {{ ep.title }}</h4>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Ad Space / Banner Placeholder -->
+            <div class="bg-white/5 rounded-xl border border-white/10 h-64 flex flex-col items-center justify-center text-gray-600">
+                <i data-lucide="image" class="w-8 h-8 mb-2"></i>
+                <span class="text-xs font-bold uppercase tracking-widest">Advertisement</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function watchPlayer() {
+    return {
+        videos: [
+            {% for v in videos %}
+            {
+                id: {{ v.id }},
+                server_name: "{{ v.server_name }}",
+                url: "{{ v.video_url }}",
+                quality: "{{ v.quality }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ],
+        currentVideo: null,
+        init() {
+            if (this.videos.length > 0) {
+                this.currentVideo = this.videos[0];
+            }
+        }
+    }
+}
+</script>
+
+<style>
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #00D8FF;
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
